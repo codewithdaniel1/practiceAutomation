@@ -7,6 +7,12 @@ function read(file) {
 
 const original = read(path.join(__dirname, 'employees.json'));
 const args = process.argv.slice(2);
-let rows = original;
+function search(rows, phrase) {
+      const query = phrase.trim().toLowerCase();
+      return rows.filter(row => row.name.toLowerCase().includes(query));
+    }
 
-console.log(rows.map(row => row.name).join('\n'));
+    let rows = original;
+
+const phrase = args.join(' ');
+console.log(search(rows, phrase).map(row => row.name).join('\n'));
