@@ -7,12 +7,18 @@ function read(file) {
 
 const original = read(path.join(__dirname, 'employees.json'));
 const args = process.argv.slice(2);
-function search(rows, phrase) {
+function byTitle(rows, title) {
+      return rows.filter(row => row.title.toLowerCase() === title.trim().toLowerCase());
+    }
+
+    function search(rows, phrase) {
       const query = phrase.trim().toLowerCase();
       return rows.filter(row => row.name.toLowerCase().includes(query));
     }
 
     let rows = original;
 
-const phrase = args.join(' ');
-console.log(search(rows, phrase).map(row => row.name).join('\n'));
+const titleOnly = args[0] === '--title';
+const phrase = args.slice(titleOnly ? 1 : 0).join(' ');
+const shown = titleOnly ? byTitle(rows, phrase) : search(rows, phrase);
+console.log(shown.map(row => row.name).join('\n'));
