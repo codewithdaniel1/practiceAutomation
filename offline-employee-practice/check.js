@@ -16,9 +16,26 @@ function byTitle(rows, title) {
       return rows.filter(row => row.name.toLowerCase().includes(query));
     }
 
-    let rows = original;
+    function changes(before, after) {
+  const previous = new Map(before.map(row => [row.id, row]));
+  const current = new Map(after.map(row => [row.id, row]));
+  const result = [];
+  for (const row of before) {
+    const next = current.get(row.id);
+    if (!next) result.push({id: row.id, kind: 'removed'});
+    else if (next.title !== row.title) result.push({id: row.id, kind: 'title edited'});
+  }
+  for (const row of after) {
+    if (!previous.has(row.id)) result.push({id: row.id, kind: 'added'});
+  }
+  return result;
+}
 
-const titleOnly = args[0] === '--title';
-const phrase = args.slice(titleOnly ? 1 : 0).join(' ');
-const shown = titleOnly ? byTitle(rows, phrase) : search(rows, phrase);
-console.log(shown.map(row => row.name).join('\n'));
+if (args[0] === '--compare') {
+  console.log(changes(original, read(args[1])));
+} else {
+  const titleOnly = args[0] === '--title';
+  const phrase = args.slice(titleOnly ? 1 : 0).join(' ');
+  const shown = titleOnly ? byTitle(original, phrase) : search(original, phrase);
+  console.log(shown.map(row => row.name).join('\n'));
+}
