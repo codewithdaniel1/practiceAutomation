@@ -7,6 +7,17 @@ function read(file) {
 
 const original = read(path.join(__dirname, 'employees.json'));
 const args = process.argv.slice(2);
+function validate(rows) {
+  const seen = new Set();
+  for (const row of rows) {
+    if (!row.id || !row.name || !row.title || seen.has(row.id)) {
+      throw new Error('Missing employee fields or duplicate ID: ' + (row.id || '(blank)'));
+    }
+    seen.add(row.id);
+  }
+  return rows;
+}
+
 function byTitle(rows, title) {
       return rows.filter(row => row.title.toLowerCase() === title.trim().toLowerCase());
     }
@@ -32,7 +43,7 @@ function byTitle(rows, title) {
 }
 
 if (args[0] === '--compare') {
-  console.log(changes(original, read(args[1])));
+  console.log(changes(validate(original), validate(read(args[1]))));
 } else {
   const titleOnly = args[0] === '--title';
   const phrase = args.slice(titleOnly ? 1 : 0).join(' ');
