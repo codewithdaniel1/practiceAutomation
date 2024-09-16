@@ -43,7 +43,8 @@ function byTitle(rows, title) {
 }
 
 if (args[0] === '--compare') {
-  console.log(changes(validate(original), validate(read(args[1]))));
+  const edits = changes(validate(original), validate(read(args[1])));
+  console.log(JSON.stringify({ total: edits.length, edits }, null, 2));
 } else {
   const titleOnly = args[0] === '--title';
   const phrase = args.slice(titleOnly ? 1 : 0).join(' ');
